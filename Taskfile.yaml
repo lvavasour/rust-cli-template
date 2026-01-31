@@ -1,0 +1,125 @@
+version: "3"
+
+vars:
+  CARGO_BIN: cargo
+  BINARY_NAME: mycli
+
+tasks:
+  default:
+    desc: List all available tasks
+    cmds:
+      - task --list
+
+  # --- Setup ---
+  setup:
+    desc: Install all necessary development tools
+    cmds:
+      - "{{.CARGO_BIN}} install cargo-audit"
+      - "{{.CARGO_BIN}} install cargo-nextest"
+      - "{{.CARGO_BIN}} install cargo-deny"
+      - "{{.CARGO_BIN}} install cargo-outdated"
+      - "{{.CARGO_BIN}} install cargo-machete"
+      - pre-commit install
+
+  # --- Development ---
+  build:
+    desc: Build the project
+    cmds:
+      - "{{.CARGO_BIN}} build"
+
+  build-release:
+    desc: Build the project in release mode
+    cmds:
+      - "{{.CARGO_BIN}} build --release"
+
+  watch:
+    desc: Watch for changes and run tests
+    cmds:
+      - "{{.CARGO_BIN}} watch -x test"
+
+  install:
+    desc: Install binaries to ~/.cargo/bin
+    cmds:
+      - "{{.CARGO_BIN}} install --path crates/cli"
+
+  install-dev:
+    desc: Install binaries with debug symbols
+    cmds:
+      - "{{.CARGO_BIN}} install --path crates/cli --debug"
+
+  # --- Testing ---
+  test:
+    desc: Run tests
+    cmds:
+      - "{{.CARGO_BIN}} nextest run --all-features"
+
+  test-all:
+    desc: Run all tests including doctests
+    cmds:
+      - "{{.CARGO_BIN}} nextest run --all-features"
+      - "{{.CARGO_BIN}} test --doc"
+
+  # --- Verification ---
+  lint:
+    desc: Run clippy lints
+    cmds:
+      - "{{.CARGO_BIN}} clippy --all-targets --all-features -- -D warnings"
+
+  fmt:
+    desc: Format code
+    cmds:
+      - "{{.CARGO_BIN}} fmt --all"
+
+  fmt-check:
+    desc: Check code formatting
+    cmds:
+      - "{{.CARGO_BIN}} fmt --all -- --check"
+
+  check:
+    desc: Run all checks (fmt, clippy, test)
+    cmds:
+      - task: fmt-check
+      - task: lint
+      - task: test
+
+  audit:
+    desc: Run security audit
+    cmds:
+      - "{{.CARGO_BIN}} audit"
+
+  deny:
+    desc: Run cargo deny checks
+    cmds:
+      - "{{.CARGO_BIN}} deny check"
+
+  outdated:
+    desc: Check for outdated dependencies
+    cmds:
+      - "{{.CARGO_BIN}} outdated"
+
+  # --- Maintenance ---
+  clean:
+    desc: Clean build artifacts
+    cmds:
+      - "{{.CARGO_BIN}} clean"
+
+  update:
+    desc: Update dependencies
+    cmds:
+      - "{{.CARGO_BIN}} update"
+
+  completions:
+    desc: Generate shell completions (bash, zsh, fish)
+    cmds:
+      - mkdir -p completions
+      - "{{.CARGO_BIN}} run -p cli -- completions bash > completions/{{.BINARY_NAME}}.bash"
+      - "{{.CARGO_BIN}} run -p cli -- completions zsh > completions/_{{.BINARY_NAME}}"
+      - "{{.CARGO_BIN}} run -p cli -- completions fish > completions/{{.BINARY_NAME}}.fish"
+      - echo "Completions generated in ./completions/"
+
+  # --- Release ---
+  release:
+    desc: Prepare a new release
+    cmds:
+      - cz bump
+      - git push origin main --tags

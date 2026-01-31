@@ -1,0 +1,37 @@
+[package]
+name = "cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[[bin]]
+name = "mycli"
+path = "src/main.rs"
+
+[dependencies]
+# Workspace dependencies
+anyhow.workspace = true
+clap.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+serde.workspace = true
+config.workspace = true
+dotenvy.workspace = true
+
+# Internal dependencies
+# mycli-core = { path = "../core" }
+
+# Additional dependencies
+clap_complete = "4.5"
+dirs = "5.0"
+
+[dev-dependencies]
+insta.workspace = true
+tempfile = "3.10"
+
+[lints]
+workspace = true

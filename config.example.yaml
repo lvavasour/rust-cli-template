@@ -1,0 +1,15 @@
+# Example configuration file
+# Copy this to config.yaml and customize as needed
+
+app:
+  # Application name
+  name: "mycli"
+
+  # Logging level (trace, debug, info, warn, error)
+  log_level: "info"
+# Add your application-specific configuration below
+# Example:
+# database:
+#   host: "localhost"
+#   port: 5432
+#   name: "myapp"
