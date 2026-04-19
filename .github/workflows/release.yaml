@@ -27,7 +27,7 @@ jobs:
         run: git-cliff --latest --strip header > RELEASE_NOTES.md
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           body_path: RELEASE_NOTES.md
           draft: false
@@ -57,7 +57,7 @@ jobs:
           cd ../..
 
       - name: Upload binary to release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: target/release/${{ env.BINARY_NAME }}-macos.tar.gz
         env:
